@@ -1,4 +1,4 @@
-# 🌅 hackathon 2
+# 🌅 hackathon 3
 ## project structure
 
 This repository of code gives the file structure you need in order to code with `raylib` and use Github Codespaces for this hackathon.
