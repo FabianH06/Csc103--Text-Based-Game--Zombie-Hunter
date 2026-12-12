@@ -21,5 +21,7 @@ target_link_libraries(example PRIVATE raylib)
 # ==========================================================
 add_executable(main
     main.cpp
+    MainMenu.cpp
 )
 target_link_libraries(main PRIVATE raylib)
+configure_file(DejaVuSansMono.ttf DejaVuSansMono.ttf COPYONLY)
