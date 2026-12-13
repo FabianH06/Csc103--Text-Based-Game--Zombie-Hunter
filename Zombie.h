@@ -1,3 +1,12 @@
+#ifndef ZOMBIE_H
+#define ZOMBIE_H
+
+#include <string>
+#include <vector>
+#include "Player.h"
+
+using namespace std;
+
 class Zombie {
 public:
     string name;
@@ -8,3 +17,5 @@ public:
     void TakeDamage(int amount);
     bool IsAlive();
 };
+
+#endif

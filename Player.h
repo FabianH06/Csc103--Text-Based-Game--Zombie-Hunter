@@ -1,3 +1,11 @@
+#ifndef PLAYER_H
+#define PLAYER_H
+
+#include <string>
+#include <vector>
+
+using namespace std;
+
 class Player {
 public:
     int health = 100;
@@ -12,3 +20,5 @@ public:
     void Heal(int amount);
     bool IsAlive();
 };
+
+#endif
