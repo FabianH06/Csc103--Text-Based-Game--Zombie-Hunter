@@ -3,6 +3,7 @@
 #include <vector>
 #include "raylib.h"
 #include "MainMenu.h"
+#include "Location.h"
 
 using namespace std;
 
@@ -19,17 +20,42 @@ const string TITLE_ART = R"ART(
 \_____/\___/\_|  |_/\____/ \___/\____/  \_| |_/\___/\_| \_/ \_/ \____/\_| \_|
 )ART";
 
-// This is a placeholder for the main game
-// Our locations will go here later
-// For now it just shows "under work" until the player presses ESC or closes the window
+// This runs the main game
+// The player starts in Patient Room 1 and walks from room to room around the hospital
+// Locked places (like the way out through the main exit) can't be entered until they get unlocked
 // It returns true to go back to the main menu and false if the window was closed
 bool playGame(Font font) {
-    int result = showScreen("under work", font);
+    vector<Location> hospital = CreateHospital();
+    int currentRoom = PATIENT_ROOM_1;
 
-    if (result == BACK_TO_MENU) {
-        return true;    // ESC was pressed so we head back to the main menu
+    while (true) {
+        // This shows the room and waits for the player to pick where to go
+        int choice = chooseOption(hospital[currentRoom].GetScreenText(), hospital[currentRoom].choices, font);
+
+        if (choice == BACK_TO_MENU) {
+            return true;    // ESC was pressed so we head back to the main menu
+        }
+        if (choice == WINDOW_CLOSED) {
+            return false;   // the window was closed
+        }
+
+        int nextRoom = hospital[currentRoom].destinations[choice];
+
+        // If that place is locked the player stays where they are and we show them why
+        if (hospital[nextRoom].locked) {
+            int result = chooseOption(hospital[nextRoom].lockedMessage, {"Step back"}, font);
+
+            if (result == BACK_TO_MENU) {
+                return true;
+            }
+            if (result == WINDOW_CLOSED) {
+                return false;
+            }
+        } else {
+            // It moves the player into the room they picked
+            currentRoom = nextRoom;
+        }
     }
-    return false;       // the window was closed
 }
 
 int main() {

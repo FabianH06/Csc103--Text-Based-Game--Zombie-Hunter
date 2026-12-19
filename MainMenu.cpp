@@ -14,6 +14,7 @@ const float LINE_HEIGHT = 22;   // distance from one line of text to the next
 const float TEXT_GAP    = 30;   // space between the text and the first box
 const float BOX_GAP     = 10;   // space between boxes
 const float HINT_SPACE  = 40;   // space kept free at the bottom for the controls hint
+const float COLUMN_GAP  = 16;   // space between the columns when the boxes are in a grid
 
 
 // ---------- Helper functions (only used inside this file) ----------
@@ -45,35 +46,41 @@ vector<string> splitLines(string text) {
     return lines;
 }
 
-// This draws lines of text as one block centered left-to-right on the screen
-// It centers the whole block instead of each line on its own
-// Otherwise the ASCII art would get bent out of shape
+// This draws lines of text centered left-to-right on the screen
+// A blank line splits the text into sections and each section gets centered on its own
+// Inside a section the lines stay lined up with each other so the ASCII art keeps its shape
 void drawTextBlock(vector<string> lines, float y, Color color, Font font) {
-    // Find the width of the widest line
-    float widest = 0;
-    for (string line : lines) {
-        float width = MeasureTextEx(font, line.c_str(), FONT_SIZE, SPACING).x;
-        if (width > widest) {
-            widest = width;
+    int start = 0;
+    while (start < (int)lines.size()) {
+        // Find where this section ends (at the next blank line or the end of the text)
+        int end = start;
+        while (end < (int)lines.size() && !lines[end].empty()) {
+            end++;
         }
-    }
 
-    float x = (GetScreenWidth() - widest) / 2;
+        // Find the width of the widest line in this section
+        float widest = 0;
+        for (int i = start; i < end; i++) {
+            float width = MeasureTextEx(font, lines[i].c_str(), FONT_SIZE, SPACING).x;
+            if (width > widest) {
+                widest = width;
+            }
+        }
 
-    for (int i = 0; i < (int)lines.size(); i++) {
-        DrawTextEx(font, lines[i].c_str(), {x, y + i * LINE_HEIGHT}, FONT_SIZE, SPACING, color);
+        float x = (GetScreenWidth() - widest) / 2;
+
+        for (int i = start; i < end; i++) {
+            DrawTextEx(font, lines[i].c_str(), {x, y + i * LINE_HEIGHT}, FONT_SIZE, SPACING, color);
+        }
+
+        start = end + 1;   // skip over the blank line
     }
 }
 
-// This draws one option as a button outlined in dashes and centered on the screen:
-//
-//     +----------------+
-//     |    > Play <    |
-//     +----------------+
-//
+// This draws one option as a button outlined in dashes with its left edge at x:
 // The selected one turns green and gets arrows around it
 // The rest stay gray
-void drawDashedBox(string label, int innerWidth, float y, bool selected, Font font) {
+void drawDashedBox(string label, int innerWidth, float x, float y, bool selected, Font font) {
     // If it's selected we add arrows and if not we add blank spaces of the same size
     // That way the box doesn't change size when the player moves between options
     string shown;
@@ -95,13 +102,42 @@ void drawDashedBox(string label, int innerWidth, float y, bool selected, Font fo
         color = GREEN;
     }
 
-    // Center the box left-to-right
-    float boxWidth = MeasureTextEx(font, edge.c_str(), FONT_SIZE, SPACING).x;
-    float x = (GetScreenWidth() - boxWidth) / 2;
-
     DrawTextEx(font, edge.c_str(),   {x, y},                   FONT_SIZE, SPACING, color);
     DrawTextEx(font, middle.c_str(), {x, y + LINE_HEIGHT},     FONT_SIZE, SPACING, color);
     DrawTextEx(font, edge.c_str(),   {x, y + 2 * LINE_HEIGHT}, FONT_SIZE, SPACING, color);
+}
+
+// This works out which column a box sits in on the screen
+// If the last row isn't full its boxes get moved over so they sit in the middle
+float visualColumn(int index, int count, int columns) {
+    int row = index / columns;
+    int col = index % columns;
+    int lastRow = (count - 1) / columns;
+    int boxesInLastRow = count - lastRow * columns;
+
+    if (row == lastRow && boxesInLastRow < columns) {
+        return col + (columns - boxesInLastRow) / 2.0f;
+    }
+    return col;
+}
+
+// This finds the box in a row that sits closest to a column on the screen
+// UP and DOWN use it so the selection moves straight up or down
+int closestInRow(int row, float column, int count, int columns) {
+    int best = row * columns;
+    float bestDistance = 1000;
+
+    for (int i = row * columns; i < (row + 1) * columns && i < count; i++) {
+        float distance = visualColumn(i, count, columns) - column;
+        if (distance < 0) {
+            distance = -distance;   // we only care how far away it is
+        }
+        if (distance < bestDistance) {
+            best = i;
+            bestDistance = distance;
+        }
+    }
+    return best;
 }
 
 // This draws the ESC reminder in the top left corner during the game
@@ -143,6 +179,14 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
     int count = (int)options.size();
     int selected = 0;   // start on the first option
 
+    // Short lists go in one column and longer lists (like the hallways) go in a grid of 3 columns
+    // That way every option fits on the screen at once without scrolling
+    int columns = 1;
+    if (count > 3) {
+        columns = 3;
+    }
+    int rows = (count + columns - 1) / columns;   // count divided by columns rounded up
+
     // We make every box the same width so they line up
     // It's the length of the longest option plus room for the arrows and some padding
     int longest = 0;
@@ -152,12 +196,21 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
         }
     }
     int innerWidth = longest + 10;
+    if (columns > 1) {
+        innerWidth = longest + 6;   // less padding in a grid so 3 boxes fit side by side
+    }
+
+    // This works out how wide the boxes are so the whole grid can be centered left-to-right
+    string edge = "+" + string(innerWidth, '-') + "+";
+    float boxWidth = MeasureTextEx(font, edge.c_str(), FONT_SIZE, SPACING).x;
+    float gridWidth = columns * boxWidth + (columns - 1) * COLUMN_GAP;
+    float gridLeft = (GetScreenWidth() - gridWidth) / 2;
 
     vector<string> lines = splitLines(text);
 
     // This works out where to start drawing so everything is centered up and down
     float textHeight = lines.size() * LINE_HEIGHT;
-    float boxesHeight = count * 3 * LINE_HEIGHT + (count - 1) * BOX_GAP;
+    float boxesHeight = rows * 3 * LINE_HEIGHT + (rows - 1) * BOX_GAP;
     float totalHeight = textHeight + TEXT_GAP + boxesHeight;
     // We only leave room at the bottom when the controls are showing
     float bottomSpace = 0;
@@ -169,17 +222,27 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
         startY = 20;   // don't go off the top when there's a lot of text
     }
 
+    // The main menu text stays green and the rooms during the game are white
+    Color textColor = WHITE;
+    if (isMainMenu) {
+        textColor = GREEN;
+    }
+
     while (!WindowShouldClose()) {
         // ----- Drawing -----
         BeginDrawing();
         ClearBackground(BLACK);
 
-        drawTextBlock(lines, startY, GREEN, font);
+        drawTextBlock(lines, startY, textColor, font);
 
-        float boxY = startY + textHeight + TEXT_GAP;
+        // Each box goes in its own row and column of the grid (left to right and then down)
+        // A last row that isn't full gets centered under the rest
+        float firstBoxY = startY + textHeight + TEXT_GAP;
         for (int i = 0; i < count; i++) {
-            drawDashedBox(options[i], innerWidth, boxY, i == selected, font);
-            boxY += 3 * LINE_HEIGHT + BOX_GAP;
+            int row = i / columns;
+            float boxX = gridLeft + visualColumn(i, count, columns) * (boxWidth + COLUMN_GAP);
+            float boxY = firstBoxY + row * (3 * LINE_HEIGHT + BOX_GAP);
+            drawDashedBox(options[i], innerWidth, boxX, boxY, i == selected, font);
         }
 
         // The main menu gets a little reminder of the controls at the bottom
@@ -195,10 +258,26 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
         // ----- Input -----
         // We check the keys AFTER EndDrawing() because that's where raylib updates key presses
         // This way one Enter press can't accidentally pick an option in the next menu too
+        // UP and DOWN move between rows and LEFT and RIGHT move between columns
+        // Going off one edge wraps around to the other side
         if (IsKeyPressed(KEY_DOWN)) {
-            selected = (selected + 1) % count;           // wraps from last to first
+            int nextRow = selected / columns + 1;
+            if (nextRow >= rows) {
+                nextRow = 0;   // back to the top row
+            }
+            selected = closestInRow(nextRow, visualColumn(selected, count, columns), count, columns);
         }
         if (IsKeyPressed(KEY_UP)) {
+            int nextRow = selected / columns - 1;
+            if (nextRow < 0) {
+                nextRow = rows - 1;   // around to the bottom row
+            }
+            selected = closestInRow(nextRow, visualColumn(selected, count, columns), count, columns);
+        }
+        if (IsKeyPressed(KEY_RIGHT)) {
+            selected = (selected + 1) % count;           // wraps from last to first
+        }
+        if (IsKeyPressed(KEY_LEFT)) {
             selected = (selected - 1 + count) % count;   // wraps from first to last
         }
         if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) {
@@ -226,7 +305,7 @@ int showScreen(string text, Font font) {
         ClearBackground(BLACK);
 
         drawEscHint(font);
-        drawTextBlock(lines, startY, GREEN, font);
+        drawTextBlock(lines, startY, WHITE, font);   // white like the rooms since this only shows up during the game
 
         EndDrawing();
 
