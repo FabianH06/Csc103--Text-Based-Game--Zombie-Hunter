@@ -7,9 +7,9 @@
 
 using namespace std;
 
-// ---------- ASCII art for each kind of room ----------
+// ASCII art for each kind of room
 // Rooms of the same kind share the same art
-// Each one is a raw string just like the title in main.cpp
+// Each one is a raw string just like the title in main
 
 const string PATIENT_ROOM_ART = R"ART(
  [__]                          .--------.
@@ -94,7 +94,7 @@ const string MAIN_EXIT_ART = R"ART(
 )ART";
 
 
-// ---------- Location functions ----------
+// Location functions
 
 // This puts the art and the description together into the text we show on screen
 string Location::GetScreenText() {
@@ -119,6 +119,8 @@ Location MakeRoom(string name, string art, string description, vector<int> desti
     return room;
 }
 
+// This makes every room in the hospital and hooks them all together
+// We call it once at the start of every new game
 vector<Location> CreateHospital() {
     vector<Location> hospital(ROOM_COUNT);
 
@@ -126,7 +128,8 @@ vector<Location> CreateHospital() {
     // The hallways have lots of choices so they show up as a grid of boxes
     // Two strings written next to each other get joined into one string
 
-    //Patient rooms
+    // Patient rooms
+    // We gave every patient room its own description so they do not all feel the same
     hospital[PATIENT_ROOM_1] = MakeRoom("Patient Room 1", PATIENT_ROOM_ART,
         "You woke up in this bed with a pounding headache.\n"
         "The hospital is silent and the lights keep flickering.",
@@ -176,7 +179,8 @@ vector<Location> CreateHospital() {
         "This is the last room at the end of the ward.\n",
         {SECOND_FLOOR_HALLWAY});
 
-    //Operation rooms
+    // Operation rooms
+    // These are all on the 2nd floor and this is where the battery is hidden
     hospital[OPERATION_ROOM_1] = MakeRoom("Operation Room 1", OPERATION_ROOM_ART,
         "The surgery lights are still on.\n"
         "Tools are scattered all over the floor.",
@@ -196,7 +200,8 @@ vector<Location> CreateHospital() {
         "A cart of surgical tools blocks half the doorway.\n",
         {SECOND_FLOOR_HALLWAY});
 
-    //Everything else
+    // Everything else
+    // This is the doctors office and the bathrooms and the kitchen and cafeteria and security room
     hospital[DOCTORS_OFFICE] = MakeRoom("Doctor's Office", DOCTORS_OFFICE_ART,
         "Papers are thrown all over the floor.\n",
         {SECOND_FLOOR_HALLWAY});
@@ -225,8 +230,8 @@ vector<Location> CreateHospital() {
         "A radio on the desk crackles with static.",
         {FIRST_FLOOR_HALLWAY});
 
-    //Hallways
-    // The hallways don't have any art so they just show their name and the rooms you can go to
+    // Hallways
+    // The hallways do not have any art so they just show their name and the rooms you can go to
     // We put the stairs where they show up in the middle of the bottom row
     hospital[FIRST_FLOOR_HALLWAY] = MakeRoom("1st Floor Hallway", "",
         "Red emergency lights flicker down the long hallway.\n"
@@ -241,7 +246,7 @@ vector<Location> CreateHospital() {
          PATIENT_ROOM_10, OPERATION_ROOM_1, OPERATION_ROOM_2, OPERATION_ROOM_3,
          OPERATION_ROOM_4, DOCTORS_OFFICE, BATHROOM_2, FIRST_FLOOR_HALLWAY});
 
-    // ----- Main exit -----
+    // Main exit
     // The way out to the safe zone is locked for now
     // Once the player finishes the objective we set locked to false and they can leave
     hospital[MAIN_EXIT] = MakeRoom("Main Exit", MAIN_EXIT_ART,
@@ -256,14 +261,14 @@ vector<Location> CreateHospital() {
     hospital[SAFE_ZONE].locked = true;
     hospital[SAFE_ZONE].lockedMessage =
         "You pull on the doors but the chains hold them shut.\n"
-        "You'll need to find a way to get them open.";
+        "The security radio may help you locate the exit key.";
 
-    // ----- Choices -----
-    // In a room each choice says "Go to" and the name of the place it leads to
+    // Choices
+    // In a room each choice says Go to and then the name of the place it leads to
     // In a hallway the rooms are just listed by name and the stairs say which way they go
     // The short names in the hallways let 3 boxes fit side by side
     for (int i = 0; i < ROOM_COUNT; i++) {
-        hospital[i].id = i;   // the room's number is its spot in the list
+        hospital[i].id = i;   // the number of the room is its spot in the list
 
         bool isHallway = (i == FIRST_FLOOR_HALLWAY || i == SECOND_FLOOR_HALLWAY);
 

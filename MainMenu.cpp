@@ -6,22 +6,23 @@
 
 using namespace std;
 
-// ---------- Settings ----------
+// Settings
 // All the sizes are up here so we can tweak how the menus look in one place
-const float FONT_SIZE   = 20;   // size of all text
-const float SPACING     = 0;    // extra space between letters (0 = like a terminal)
-const float LINE_HEIGHT = 22;   // distance from one line of text to the next
-const float TEXT_GAP    = 30;   // space between the text and the first box
-const float BOX_GAP     = 10;   // space between boxes
+const float FONT_SIZE   = 18;   // size of all text
+const float SPACING     = 0;    // extra space between letters and 0 makes it look like a terminal
+const float LINE_HEIGHT = 20;   // distance from one line of text to the next
+const float TEXT_GAP    = 22;   // space between the text and the first box
+const float BOX_GAP     = 6;   // space between boxes
 const float HINT_SPACE  = 40;   // space kept free at the bottom for the controls hint
 const float COLUMN_GAP  = 16;   // space between the columns when the boxes are in a grid
 
 
-// ---------- Helper functions (only used inside this file) ----------
+// Helper functions
+// We only use these inside this file
 
-// This splits text into separate lines at every '\n'
+// This splits text into separate lines at every new line character
 // It also drops any empty lines at the very start and end so our ASCII art
-// doesn't get extra blank space above or below it
+// does not get extra blank space above or below it
 vector<string> splitLines(string text) {
     vector<string> lines;
     string current = "";
@@ -30,7 +31,7 @@ vector<string> splitLines(string text) {
         if (c == '\n') {
             lines.push_back(current);
             current = "";
-        } else if (c != '\r') {   // skip Windows line-ending characters
+        } else if (c != '\r') {   // skip Windows line ending characters
             current += c;
         }
     }
@@ -46,13 +47,13 @@ vector<string> splitLines(string text) {
     return lines;
 }
 
-// This draws lines of text centered left-to-right on the screen
+// This draws lines of text centered left to right on the screen
 // A blank line splits the text into sections and each section gets centered on its own
 // Inside a section the lines stay lined up with each other so the ASCII art keeps its shape
 void drawTextBlock(vector<string> lines, float y, Color color, Font font) {
     int start = 0;
     while (start < (int)lines.size()) {
-        // Find where this section ends (at the next blank line or the end of the text)
+        // Find where this section ends which is the next blank line or the end of the text
         int end = start;
         while (end < (int)lines.size() && !lines[end].empty()) {
             end++;
@@ -77,12 +78,12 @@ void drawTextBlock(vector<string> lines, float y, Color color, Font font) {
     }
 }
 
-// This draws one option as a button outlined in dashes with its left edge at x:
+// This draws one option as a button outlined in dashes with its left edge at x
 // The selected one turns green and gets arrows around it
 // The rest stay gray
 void drawDashedBox(string label, int innerWidth, float x, float y, bool selected, Font font) {
-    // If it's selected we add arrows and if not we add blank spaces of the same size
-    // That way the box doesn't change size when the player moves between options
+    // If it is selected we add arrows and if not we add blank spaces of the same size
+    // That way the box does not change size when the player moves between options
     string shown;
     if (selected) {
         shown = "> " + label + " <";
@@ -108,7 +109,7 @@ void drawDashedBox(string label, int innerWidth, float x, float y, bool selected
 }
 
 // This works out which column a box sits in on the screen
-// If the last row isn't full its boxes get moved over so they sit in the middle
+// If the last row is not full its boxes get moved over so they sit in the middle
 float visualColumn(int index, int count, int columns) {
     int row = index / columns;
     int col = index % columns;
@@ -146,12 +147,15 @@ void drawEscHint(Font font) {
 }
 
 
-// ---------- Functions from MainMenu.h ----------
+// Functions from our MainMenu header
 
+// This loads our monospace font so all the ASCII art lines up
+// We call it once in main right after the window opens
 Font loadGameFont() {
     // First we check the folder the game runs from and then where Linux usually keeps its fonts
     vector<string> paths = {
         "DejaVuSansMono.ttf",
+        "build/DejaVuSansMono.ttf",
         "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
     };
 
@@ -164,14 +168,16 @@ Font loadGameFont() {
         }
     }
 
-    // If it can't find the font anywhere it falls back to raylib's built-in one
-    // The game still runs but the ASCII art won't line up properly
+    // If it cannot find the font anywhere it falls back to the one built into raylib
+    // The game still runs but the ASCII art will not line up right
     cout << "WARNING: DejaVuSansMono.ttf not found, using raylib's default font" << endl;
     return GetFontDefault();
 }
 
+// This shows the text with the options in boxes and waits for the player to pick one
+// It sends back the number of the box they picked or one of our special values
 int chooseOption(string text, vector<string> options, Font font, bool isMainMenu) {
-    // With no options there's nothing to pick so it just shows the text instead
+    // With no options there is nothing to pick so it just shows the text instead
     if (options.empty()) {
         return showScreen(text, font);
     }
@@ -179,7 +185,7 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
     int count = (int)options.size();
     int selected = 0;   // start on the first option
 
-    // Short lists go in one column and longer lists (like the hallways) go in a grid of 3 columns
+    // Short lists go in one column and longer lists like the hallways go in a grid of 3 columns
     // That way every option fits on the screen at once without scrolling
     int columns = 1;
     if (count > 3) {
@@ -188,7 +194,7 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
     int rows = (count + columns - 1) / columns;   // count divided by columns rounded up
 
     // We make every box the same width so they line up
-    // It's the length of the longest option plus room for the arrows and some padding
+    // It is the length of the longest option plus room for the arrows and some padding
     int longest = 0;
     for (string option : options) {
         if ((int)option.length() > longest) {
@@ -200,7 +206,7 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
         innerWidth = longest + 6;   // less padding in a grid so 3 boxes fit side by side
     }
 
-    // This works out how wide the boxes are so the whole grid can be centered left-to-right
+    // This works out how wide the boxes are so the whole grid can be centered left to right
     string edge = "+" + string(innerWidth, '-') + "+";
     float boxWidth = MeasureTextEx(font, edge.c_str(), FONT_SIZE, SPACING).x;
     float gridWidth = columns * boxWidth + (columns - 1) * COLUMN_GAP;
@@ -214,12 +220,10 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
     float totalHeight = textHeight + TEXT_GAP + boxesHeight;
     // We only leave room at the bottom when the controls are showing
     float bottomSpace = 0;
-    if (isMainMenu) {
-        bottomSpace = HINT_SPACE;
-    }
+    bottomSpace = HINT_SPACE;
     float startY = (GetScreenHeight() - bottomSpace - totalHeight) / 2;
     if (startY < 20) {
-        startY = 20;   // don't go off the top when there's a lot of text
+        startY = 20;   // so we do not go off the top when there is a lot of text
     }
 
     // The main menu text stays green and the rooms during the game are white
@@ -229,14 +233,14 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
     }
 
     while (!WindowShouldClose()) {
-        // ----- Drawing -----
+        // Drawing
         BeginDrawing();
         ClearBackground(BLACK);
 
         drawTextBlock(lines, startY, textColor, font);
 
-        // Each box goes in its own row and column of the grid (left to right and then down)
-        // A last row that isn't full gets centered under the rest
+        // Each box goes in its own row and column of the grid going left to right and then down
+        // A last row that is not full gets centered under the rest
         float firstBoxY = startY + textHeight + TEXT_GAP;
         for (int i = 0; i < count; i++) {
             int row = i / columns;
@@ -251,13 +255,14 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
             drawTextBlock({"UP/DOWN: move    ENTER: select"}, GetScreenHeight() - 35, DARKGRAY, font);
         } else {
             drawEscHint(font);
+            drawTextBlock({"ARROWS: move    ENTER: select"}, GetScreenHeight() - 30, DARKGRAY, font);
         }
 
         EndDrawing();
 
-        // ----- Input -----
-        // We check the keys AFTER EndDrawing() because that's where raylib updates key presses
-        // This way one Enter press can't accidentally pick an option in the next menu too
+        // Input
+        // We check the keys AFTER EndDrawing because that is where raylib updates key presses
+        // This way one Enter press cannot pick an option in the next menu too by accident
         // UP and DOWN move between rows and LEFT and RIGHT move between columns
         // Going off one edge wraps around to the other side
         if (IsKeyPressed(KEY_DOWN)) {
@@ -280,6 +285,19 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
         if (IsKeyPressed(KEY_LEFT)) {
             selected = (selected - 1 + count) % count;   // wraps from first to last
         }
+        // If the player clicks with the mouse we check every box to see if the mouse is inside it
+        // Whichever box they clicked on gets picked right away
+        if (IsMouseButtonPressed(MOUSE_BUTTON_LEFT)) {
+            for (int i = 0; i < count; i++) {
+                float boxX = gridLeft + visualColumn(i, count, columns) * (boxWidth + COLUMN_GAP);
+                float boxY = startY + textHeight + TEXT_GAP + (i / columns) * (3 * LINE_HEIGHT + BOX_GAP);
+                Rectangle box = {boxX, boxY, boxWidth, 3 * LINE_HEIGHT};
+                if (CheckCollisionPointRec(GetMousePosition(), box)) {
+                    return i;
+                }
+            }
+        }
+        // Either Enter key picks the box that is selected right now
         if (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER)) {
             return selected;
         }
@@ -292,6 +310,7 @@ int chooseOption(string text, vector<string> options, Font font, bool isMainMenu
     return WINDOW_CLOSED;
 }
 
+// This shows text with no options until the player presses ESC or closes the window
 int showScreen(string text, Font font) {
     vector<string> lines = splitLines(text);
 
@@ -309,7 +328,7 @@ int showScreen(string text, Font font) {
 
         EndDrawing();
 
-        // Just like in chooseOption we check the key after EndDrawing()
+        // Just like in chooseOption we check the key after EndDrawing
         if (IsKeyPressed(KEY_ESCAPE)) {
             return BACK_TO_MENU;
         }

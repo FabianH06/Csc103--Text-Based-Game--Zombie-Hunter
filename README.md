@@ -70,12 +70,3 @@ No late work accepted for final projects. It's too close to when final grades ar
 Remember to add comments to explain your work and CITE YOUR SOURCES!
 Academic honesty, as always, applies to this assignment - even more so as this should represent your own work, as this is not a lab/practice problem. Violations of the academic honesty policy will have serious consequences, including but not limited to failing this course. Do not plagiarize writing or code!
 Happy coding!
-
-partner matches:
-(based on lab section + project choice)
-
-Derek Y. - Adrian N.
-Alex H. - Anthony R.
-Talha N. - Tahsin C.
-Vitalii K. - Furqan A.
-Julianny C. - Luis P.

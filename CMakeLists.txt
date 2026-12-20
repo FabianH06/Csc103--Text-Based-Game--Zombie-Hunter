@@ -23,6 +23,10 @@ add_executable(main
     main.cpp
     MainMenu.cpp
     Location.cpp
+    Player.cpp
+    Zombie.cpp
+    Game.cpp
+    Survival.cpp
 )
 target_link_libraries(main PRIVATE raylib)
 configure_file(DejaVuSansMono.ttf DejaVuSansMono.ttf COPYONLY)

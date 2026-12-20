@@ -10,6 +10,7 @@
 using namespace std;
 
 // Every room has its own number so we can tell the rooms apart
+// We use these numbers as the spot for each room in our hospital list
 const int PATIENT_ROOM_1 = 0;
 const int PATIENT_ROOM_2 = 1;
 const int PATIENT_ROOM_3 = 2;
@@ -36,6 +37,8 @@ const int MAIN_EXIT = 22;
 const int SAFE_ZONE = 23;    // outside the main exit where the game ends
 const int ROOM_COUNT = 24;   // how many locations there are in total
 
+// This class holds everything about one room
+// We make one of these for every place the player can go
 class Location {
 public:
     int id;
@@ -43,12 +46,14 @@ public:
     string description;
     string art;   // the ASCII art we draw for this room
 
-    bool locked = false;    // a locked place can't be entered until it gets unlocked
-    string lockedMessage;   // what the player sees when they try to get in while it's locked
+    bool locked = false;    // a locked place cannot be entered until it gets unlocked
+    string lockedMessage;   // what the player sees when they try to get in while it is locked
 
+    // Each choice is the text on a button and the destination at the same spot is where it goes
     vector<string> choices;
     vector<int> destinations;
 
+    // This puts the art and the name and the description together for the screen
     string GetScreenText();
 };
 

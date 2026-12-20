@@ -11,10 +11,12 @@
 using namespace std;
 
 // These are the special values chooseOption and showScreen can send back
+// They are negative so we never mix them up with a real option number
 const int WINDOW_CLOSED = -1;   // the player closed the window
 const int BACK_TO_MENU = -2;    // the player pressed ESC during the game
 
-// This loads our monospace font so the ASCII art lines up (call it after InitWindow)
+// This loads our monospace font so the ASCII art lines up
+// We have to call it after InitWindow
 Font loadGameFont();
 
 // This shows the text with the options in dashed boxes and returns the one the player picks
