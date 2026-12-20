@@ -1,0 +1,5 @@
+1. ASCII art archive. (2019). ASCII Art Archive. https://www.asciiart.eu/
+2. Raylib - examples. (n.d.). Raylib. Retrieved December 19, 2026, from https://www.raylib.com/examples.html
+3. Santamaria, Ramon. Raylib - example. Raylib. Retrieved December 19, 2026, from https://www.raylib.com/examples/core/loader.html?name=core_basic_screen_manager
+4. Anthropic. (2025). Claude. Claude.Ai. https://claude.ai/ 
+(We used AI to check what bugs we were running into because some files like the MainMenu.cpp took a lot of lines to write and at some point we wrote so much without checking for bugs after every bit that we couldn't figure out what was causing bugs so we asked AI to check where the bug is on the file. We also used AI to ask it what font we could use in Raylib because the default font was causing the ASCII art to be misaligned, so it told us to use the DejaVuSansMono.ttf for the text font on raylib.)
